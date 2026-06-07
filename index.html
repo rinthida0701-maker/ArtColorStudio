@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Color Studio | เรียนรู้ทฤษฎีสีและระบายสีสร้างสรรค์</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Fredoka (for friendly art theme) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Sarabun:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Sarabun', 'Fredoka', sans-serif;
+            transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .art-heading {
+            font-family: 'Fredoka', 'Sarabun', sans-serif;
+        }
+        /* Custom scrollbar for creative look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Design Theme Variables for Canvas */
+        :root {
+            --canvas-default-fill: #ffffff;
+            --canvas-stroke: #2c3e50;
+        }
+
+        /* Warm Cute Pattern - Light Mode */
+        body.light-mode {
+            background-color: #fcf9f2;
+            background-image: 
+                radial-gradient(#eedfcc 1.5px, transparent 1.5px), 
+                radial-gradient(#eedfcc 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            --canvas-default-fill: #ffffff;
+            --canvas-stroke: #2c3e50;
+        }
+
+        /* Warm Cute Pattern - Dark Mode */
+        body.dark-mode {
+            background-color: #1a1512;
+            background-image: 
+                radial-gradient(#302621 1.5px, transparent 1.5px), 
+                radial-gradient(#302621 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            --canvas-default-fill: #261e1b;
+            --canvas-stroke: #eedfcc;
+            color: #f3f4f6;
+        }
+
+        /* Cozy Dark Mode Element Styles */
+        body.dark-mode header {
+            background-color: #241c19 !important;
+            border-color: #382c27 !important;
+        }
+        body.dark-mode .bg-white {
+            background-color: #241c19 !important;
+            color: #ebdcb9 !important;
+        }
+        body.dark-mode .text-slate-800 {
+            color: #ebdcb9 !important;
+        }
+        body.dark-mode .text-slate-900 {
+            color: #ffffff !important;
+        }
+        body.dark-mode .text-slate-500 {
+            color: #a89a92 !important;
+        }
+        body.dark-mode .text-slate-600 {
+            color: #ebdcb9 !important;
+        }
+        body.dark-mode .bg-slate-50 {
+            background-color: #2d231f !important;
+        }
+        body.dark-mode .border-slate-100,
+        body.dark-mode .border-slate-200,
+        body.dark-mode .border-orange-100 {
+            border-color: #382c27 !important;
+        }
+        body.dark-mode footer {
+            background-color: #15100e !important;
+            border-color: #241c19 !important;
+        }
+        body.dark-mode #artwork-svg {
+            background-color: #241c19 !important;
+            border-color: #382c27 !important;
+        }
+        body.dark-mode .color-bubble {
+            border-color: rgba(255, 255, 255, 0.15) !important;
+        }
+        body.dark-mode .paint-active {
+            outline: 4px solid #f7b731;
+        }
+        body.dark-mode .from-orange-50 {
+            --tw-gradient-from: #2d211a !important;
+        }
+        body.dark-mode .via-white {
+            --tw-gradient-stops: var(--tw-gradient-from), #241c19 !important;
+        }
+
+        /* Pulse & Pop Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .floating-art {
+            animation: float 4s ease-in-out infinite;
+        }
+        .color-bubble {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .color-bubble:hover {
+            transform: scale(1.15) rotate(5deg);
+        }
+        /* Active paint style */
+        .paint-active {
+            outline: 4px solid #1e293b;
+            outline-offset: 2px;
+        }
+        /* Responsive drawing paths styling */
+        .colorable-path {
+            transition: fill 0.4s ease;
+            cursor: pointer;
+        }
+        .colorable-path:hover {
+            filter: brightness(0.9);
+            stroke: #1e293b;
+            stroke-width: 1.5px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col light-mode">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-orange-100 shadow-sm sticky top-0 z-50 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-red-500 via-yellow-400 to-blue-500 p-2.5 rounded-2xl shadow-md floating-art">
+                    <i class="fa-solid fa-palette text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight art-heading">Art Color Studio</h1>
+                    <p class="text-xs text-slate-500 font-medium">โลกแห่งสีสันและสตูดิโอระบายสีจำลอง</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <nav class="hidden md:flex space-x-1">
+                    <a href="#theory" class="px-4 py-2 rounded-xl text-slate-600 hover:text-orange-500 hover:bg-orange-50 font-medium transition">ทฤษฎีวงล้อสี</a>
+                    <a href="#mixer" class="px-4 py-2 rounded-xl text-slate-600 hover:text-orange-500 hover:bg-orange-50 font-medium transition">เครื่องผสมสีอัจฉริยะ</a>
+                    <a href="#coloring-canvas" class="px-4 py-2 rounded-xl text-slate-600 hover:text-orange-500 hover:bg-orange-50 font-medium transition">สตูดิโอระบายสี</a>
+                </nav>
+
+                <!-- Cozy Day/Night Toggle Button -->
+                <button id="theme-toggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 transition-all duration-300 flex items-center justify-center shadow-sm" title="สลับโหมด กลางวัน / กลางคืน">
+                    <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
+                </button>
+
+                <div class="md:hidden">
+                    <span class="text-xs bg-orange-100 text-orange-700 px-3 py-1.5 rounded-full font-bold">
+                        <i class="fa-solid fa-paint-brush mr-1"></i> ห้องสีแสนอบอุ่น
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="relative bg-gradient-to-b from-orange-50 via-white to-transparent py-12 px-4 sm:px-6 lg:px-8 transition-all duration-300">
+        <div class="max-w-5xl mx-auto text-center space-y-6">
+            <span class="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                บทเรียนวิทยาศาสตร์และศิลปะอิงตามระบบ RYB Model
+            </span>
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                สนุกกับการเรียนรู้ <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-yellow-500 to-blue-600">ทฤษฎีสีเชิงปฏิบัติ</span>
+            </h2>
+            <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-600 leading-relaxed">
+                ทำความเข้าใจความสัมพันธ์ของเฉดสีตั้งแต่แม่สีขั้นพื้นฐาน ผสมผสานอย่างเป็นระบบสู่สีขั้นที่สองและสาม พร้อมทดลองผสมสีจำลองและสร้างสรรค์ผลงานศิลปะบนภาพลายเส้นที่คุณเลือกสรรได้ด้วยตัวเอง!
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <a href="#theory" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 rounded-xl transition shadow-md hover:shadow-lg flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> เริ่มศึกษาบทเรียน
+                </a>
+                <a href="#coloring-canvas" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-3 rounded-xl transition shadow-md hover:shadow-lg flex items-center gap-2">
+                    <i class="fa-solid fa-paint-roller"></i> ไปที่ห้องระบายสี
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-16">
+
+        <!-- SECTION 1: COLOR WHEEL THEORY -->
+        <section id="theory" class="scroll-mt-24 space-y-8">
+            <div class="border-b border-slate-200 pb-5 transition-colors duration-300">
+                <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-half-stroke text-orange-500"></i> ทฤษฎีสี 3 ขั้น (The Three Levels of Colors)
+                </h3>
+                <p class="text-slate-500 text-sm mt-1">วงล้อสี RYB (Red-Yellow-Blue) เป็นพื้นฐานดั้งเดิมของการเรียนรู้ทัศนศิลป์และการผสมสีระบายสี</p>
+            </div>
+
+            <!-- Tabbed Theory View -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Column: Visual Guide -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center justify-center space-y-6 transition-all duration-300">
+                    <h4 class="text-md font-bold text-slate-700 text-center">คลิกจุดสีบน "วงล้อสีทฤษฎี 12 สี" เพื่อดูข้อมูล</h4>
+                    
+                    <!-- SVG Interactive Color Wheel -->
+                    <div class="relative w-64 h-64 sm:w-80 sm:h-80">
+                        <svg viewBox="0 0 100 100" class="w-full h-full transform -rotate-15">
+                            <g id="interactive-wheel-wedges" class="cursor-pointer">
+                                <!-- Red (Index 0) -->
+                                <path d="M50,50 L50,5 A45,45 0 0,1 72.5,11 Z" fill="#E53030" onclick="selectWheelColor(0)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Red-Orange (Index 1) -->
+                                <path d="M50,50 L72.5,11 A45,45 0 0,1 89,27.5 Z" fill="#F35B04" onclick="selectWheelColor(1)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Orange (Index 2) -->
+                                <path d="M50,50 L89,27.5 A45,45 0 0,1 95,50 Z" fill="#F18701" onclick="selectWheelColor(2)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Yellow-Orange (Index 3) -->
+                                <path d="M50,50 L95,50 A45,45 0 0,1 89,72.5 Z" fill="#F7B731" onclick="selectWheelColor(3)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Yellow (Index 4) -->
+                                <path d="M50,50 L89,72.5 A45,45 0 0,1 72.5,89 Z" fill="#F7E131" onclick="selectWheelColor(4)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Yellow-Green (Index 5) -->
+                                <path d="M50,50 L72.5,89 A45,45 0 0,1 50,95 Z" fill="#A3CB38" onclick="selectWheelColor(5)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Green (Index 6) -->
+                                <path d="M50,50 L50,95 A45,45 0 0,1 27.5,89 Z" fill="#20BF6B" onclick="selectWheelColor(6)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Blue-Green (Index 7) -->
+                                <path d="M50,50 L27.5,89 A45,45 0 0,1 11,72.5 Z" fill="#05C46B" onclick="selectWheelColor(7)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Blue (Index 8) -->
+                                <path d="M50,50 L11,72.5 A45,45 0 0,1 5,50 Z" fill="#0652DD" onclick="selectWheelColor(8)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Blue-Purple (Index 9) -->
+                                <path d="M50,50 L5,50 A45,45 0 0,1 11,27.5 Z" fill="#5758BB" onclick="selectWheelColor(9)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Purple (Index 10) -->
+                                <path d="M50,50 L11,27.5 A45,45 0 0,1 27.5,11 Z" fill="#8B5CF6" onclick="selectWheelColor(10)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                                <!-- Red-Purple (Index 11) -->
+                                <path d="M50,50 L27.5,11 A45,45 0 0,1 50,5 Z" fill="#EC4899" onclick="selectWheelColor(11)" class="transition-transform hover:scale-105 origin-center hover:opacity-90" />
+                            </g>
+                            <!-- Inner donut cutout for neat modern look -->
+                            <circle cx="50" cy="50" r="18" fill="none" id="wheel-donut-center" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <i class="fa-solid fa-rotate text-slate-300 text-lg animate-spin-slow"></i>
+                            <span class="text-[9px] font-bold text-slate-400 mt-1 uppercase">RYB Hub</span>
+                        </div>
+                    </div>
+
+                    <!-- Selected Color Display Info Box -->
+                    <div id="selected-color-info-card" class="w-full bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center space-x-4 transition-all duration-300">
+                        <div id="theory-info-color-preview" class="w-12 h-12 rounded-xl shadow-inner border border-black/10 flex-shrink-0" style="background-color: #E53030;"></div>
+                        <div class="flex-grow">
+                            <span id="theory-info-level" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-100 text-red-700">แม่สี (ขั้นที่ 1)</span>
+                            <h5 id="theory-info-name" class="font-bold text-slate-800 text-md mt-0.5">สีแดง (Red)</h5>
+                            <p id="theory-info-desc" class="text-xs text-slate-500">แม่สีบริสุทธิ์ ไม่สามารถเกิดจากการผสมสีอื่นใดได้</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Encyclopedia -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- Level 1 Card Section -->
+                    <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-3 transition-colors duration-300">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-7 h-7 rounded-lg bg-red-500 text-white flex items-center justify-center font-bold text-xs">1</span>
+                            <h4 class="font-bold text-lg text-slate-900">สีขั้นที่ 1: แม่สี (Primary Colors)</h4>
+                        </div>
+                        <p class="text-xs text-slate-500">สีที่บริสุทธิ์ เป็นจุดตั้งต้นของวงล้อสี มีอยู่ 3 สีหลักในทางทัศนศิลป์</p>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div onclick="selectWheelColor(0)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2.5 rounded-2xl flex flex-col items-center text-center space-y-2 transition bg-slate-50">
+                                <span class="w-8 h-8 rounded-full bg-[#E53030] shadow-md"></span>
+                                <span class="text-xs font-bold block text-slate-700">แดง (Red)</span>
+                            </div>
+                            <div onclick="selectWheelColor(4)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2.5 rounded-2xl flex flex-col items-center text-center space-y-2 transition bg-slate-50">
+                                <span class="w-8 h-8 rounded-full bg-[#F7E131] shadow-md"></span>
+                                <span class="text-xs font-bold block text-slate-700">เหลือง (Yellow)</span>
+                            </div>
+                            <div onclick="selectWheelColor(8)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2.5 rounded-2xl flex flex-col items-center text-center space-y-2 transition bg-slate-50">
+                                <span class="w-8 h-8 rounded-full bg-[#0652DD] shadow-md"></span>
+                                <span class="text-xs font-bold block text-slate-700">น้ำเงิน (Blue)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Level 2 Card Section -->
+                    <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-3 transition-colors duration-300">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-7 h-7 rounded-lg bg-orange-500 text-white flex items-center justify-center font-bold text-xs">2</span>
+                            <h4 class="font-bold text-lg text-slate-900">สีขั้นที่ 2: สีผสม (Secondary Colors)</h4>
+                        </div>
+                        <p class="text-xs text-slate-500">เกิดจากการนำแม่สีขั้นที่ 1 ในอัตราส่วนเท่ากันมาผสมกัน ได้ผลลัพธ์ใหม่ 3 สี</p>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div onclick="selectWheelColor(2)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2.5 rounded-2xl flex flex-col items-center text-center space-y-2 transition bg-slate-50">
+                                <span class="w-8 h-8 rounded-full bg-[#F18701] shadow-md"></span>
+                                <span class="text-xs font-bold block text-slate-700">ส้ม (Orange)</span>
+                                <span class="text-[9px] text-slate-400">แดง + เหลือง</span>
+                            </div>
+                            <div onclick="selectWheelColor(6)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2.5 rounded-2xl flex flex-col items-center text-center space-y-2 transition bg-slate-50">
+                                <span class="w-8 h-8 rounded-full bg-[#20BF6B] shadow-md"></span>
+                                <span class="text-xs font-bold block text-slate-700">เขียว (Green)</span>
+                                <span class="text-[9px] text-slate-400">เหลือง + น้ำเงิน</span>
+                            </div>
+                            <div onclick="selectWheelColor(10)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2.5 rounded-2xl flex flex-col items-center text-center space-y-2 transition bg-slate-50">
+                                <span class="w-8 h-8 rounded-full bg-[#8B5CF6] shadow-md"></span>
+                                <span class="text-xs font-bold block text-slate-700">ม่วง (Purple)</span>
+                                <span class="text-[9px] text-slate-400">น้ำเงิน + แดง</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Level 3 Card Section -->
+                    <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-3 transition-colors duration-300">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-xs">3</span>
+                            <h4 class="font-bold text-lg text-slate-900">สีขั้นที่ 3: สีผสมขั้นสอง (Tertiary Colors)</h4>
+                        </div>
+                        <p class="text-xs text-slate-500">เกิดจากแม่สี (ขั้นที่ 1) ผสมกับสีที่อยู่ใกล้เคียงกัน (ขั้นที่ 2) ทำให้เกิดมิติสีเพิ่มขึ้นอีก 6 สี</p>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div onclick="selectWheelColor(1)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2 rounded-xl flex items-center space-x-2 transition bg-slate-50">
+                                <span class="w-6 h-6 rounded-full bg-[#F35B04] shadow-sm flex-shrink-0"></span>
+                                <div>
+                                    <span class="text-xs font-bold block text-slate-700">ส้มแดง</span>
+                                    <span class="text-[8px] text-slate-400">ส้ม + แดง</span>
+                                </div>
+                            </div>
+                            <div onclick="selectWheelColor(3)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2 rounded-xl flex items-center space-x-2 transition bg-slate-50">
+                                <span class="w-6 h-6 rounded-full bg-[#F7B731] shadow-sm flex-shrink-0"></span>
+                                <div>
+                                    <span class="text-xs font-bold block text-slate-700">ส้มเหลือง</span>
+                                    <span class="text-[8px] text-slate-400">ส้ม + เหลือง</span>
+                                </div>
+                            </div>
+                            <div onclick="selectWheelColor(5)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2 rounded-xl flex items-center space-x-2 transition bg-slate-50">
+                                <span class="w-6 h-6 rounded-full bg-[#A3CB38] shadow-sm flex-shrink-0"></span>
+                                <div>
+                                    <span class="text-xs font-bold block text-slate-700">เขียวเหลือง</span>
+                                    <span class="text-[8px] text-slate-400">เขียว + เหลือง</span>
+                                </div>
+                            </div>
+                            <div onclick="selectWheelColor(7)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2 rounded-xl flex items-center space-x-2 transition bg-slate-50">
+                                <span class="w-6 h-6 rounded-full bg-[#05C46B] shadow-sm flex-shrink-0"></span>
+                                <div>
+                                    <span class="text-xs font-bold block text-slate-700">เขียวน้ำเงิน</span>
+                                    <span class="text-[8px] text-slate-400">เขียว + น้ำเงิน</span>
+                                </div>
+                            </div>
+                            <div onclick="selectWheelColor(9)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2 rounded-xl flex items-center space-x-2 transition bg-slate-50">
+                                <span class="w-6 h-6 rounded-full bg-[#5758BB] shadow-sm flex-shrink-0"></span>
+                                <div>
+                                    <span class="text-xs font-bold block text-slate-700">ม่วงน้ำเงิน</span>
+                                    <span class="text-[8px] text-slate-400">ม่วง + น้ำเงิน</span>
+                                </div>
+                            </div>
+                            <div onclick="selectWheelColor(11)" class="cursor-pointer border border-slate-100 hover:border-slate-300 p-2 rounded-xl flex items-center space-x-2 transition bg-slate-50">
+                                <span class="w-6 h-6 rounded-full bg-[#EC4899] shadow-sm flex-shrink-0"></span>
+                                <div>
+                                    <span class="text-xs font-bold block text-slate-700">ม่วงแดง</span>
+                                    <span class="text-[8px] text-slate-400">ม่วง + แดง</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: COLOR MIXING LAB -->
+        <section id="mixer" class="scroll-mt-24 space-y-8">
+            <div class="border-b border-slate-200 pb-5 transition-colors duration-300">
+                <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-flask text-teal-500"></i> เครื่องผสมสีอัจฉริยะ (Color Mixing Lab)
+                </h3>
+                <p class="text-slate-500 text-sm mt-1">ทดลองจับคู่ผสมสีต่างๆ เพื่อสังเกตปฏิกิริยาการผสมสีแบบกายภาพในงานศิลปะจำลองแบบเรียลไทม์</p>
+            </div>
+
+            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm transition-colors duration-300">
+                <!-- Mixing Stations Layout -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                    
+                    <!-- Color A Selection -->
+                    <div class="md:col-span-4 flex flex-col items-center space-y-4">
+                        <span class="text-xs font-bold text-slate-400 tracking-wider uppercase bg-slate-100 px-3 py-1 rounded-full transition-colors duration-300">สีตั้งต้น (สีที่ 1)</span>
+                        <div id="mixer-slot-a-preview" class="w-24 h-24 rounded-3xl shadow-inner border border-slate-100 flex items-center justify-center transition-all duration-300" style="background-color: #E53030;">
+                            <span id="mixer-slot-a-label" class="text-white text-xs font-bold bg-black/30 px-2 py-1 rounded-md">แดง</span>
+                        </div>
+                        
+                        <!-- Mini Palette selection for slot A -->
+                        <div class="flex flex-wrap justify-center gap-2 max-w-[200px]">
+                            <button onclick="setMixColor('A', 0)" class="w-7 h-7 rounded-full bg-[#E53030] border border-black/10 hover:scale-110 transition shadow-sm" title="แดง"></button>
+                            <button onclick="setMixColor('A', 2)" class="w-7 h-7 rounded-full bg-[#F18701] border border-black/10 hover:scale-110 transition shadow-sm" title="ส้ม"></button>
+                            <button onclick="setMixColor('A', 4)" class="w-7 h-7 rounded-full bg-[#F7E131] border border-black/10 hover:scale-110 transition shadow-sm" title="เหลือง"></button>
+                            <button onclick="setMixColor('A', 6)" class="w-7 h-7 rounded-full bg-[#20BF6B] border border-black/10 hover:scale-110 transition shadow-sm" title="เขียว"></button>
+                            <button onclick="setMixColor('A', 8)" class="w-7 h-7 rounded-full bg-[#0652DD] border border-black/10 hover:scale-110 transition shadow-sm" title="น้ำเงิน"></button>
+                            <button onclick="setMixColor('A', 10)" class="w-7 h-7 rounded-full bg-[#8B5CF6] border border-black/10 hover:scale-110 transition shadow-sm" title="ม่วง"></button>
+                        </div>
+                    </div>
+
+                    <!-- Mixing Plus and Calculations -->
+                    <div class="md:col-span-4 flex flex-col items-center justify-center py-4">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <span class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-500 shadow-sm transition-colors duration-300">A</span>
+                            <span class="text-2xl text-slate-400 font-light">+</span>
+                            <span class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-500 shadow-sm transition-colors duration-300">B</span>
+                        </div>
+                        
+                        <!-- Big Mixer Trigger Button -->
+                        <button onclick="triggerPhysicalMix()" class="bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-bold px-6 py-3.5 rounded-2xl hover:brightness-105 active:scale-95 transition-all shadow-md flex items-center space-x-2">
+                            <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i>
+                            <span>เทผสมสีอัจฉริยะ</span>
+                        </button>
+                    </div>
+
+                    <!-- Color B Selection -->
+                    <div class="md:col-span-4 flex flex-col items-center space-y-4">
+                        <span class="text-xs font-bold text-slate-400 tracking-wider uppercase bg-slate-100 px-3 py-1 rounded-full transition-colors duration-300">สีผสม (สีที่ 2)</span>
+                        <div id="mixer-slot-b-preview" class="w-24 h-24 rounded-3xl shadow-inner border border-slate-100 flex items-center justify-center transition-all duration-300" style="background-color: #F7E131;">
+                            <span id="mixer-slot-b-label" class="text-slate-800 text-xs font-bold bg-white/65 px-2 py-1 rounded-md">เหลือง</span>
+                        </div>
+                        
+                        <!-- Mini Palette selection for slot B -->
+                        <div class="flex flex-wrap justify-center gap-2 max-w-[200px]">
+                            <button onclick="setMixColor('B', 0)" class="w-7 h-7 rounded-full bg-[#E53030] border border-black/10 hover:scale-110 transition shadow-sm" title="แดง"></button>
+                            <button onclick="setMixColor('B', 2)" class="w-7 h-7 rounded-full bg-[#F18701] border border-black/10 hover:scale-110 transition shadow-sm" title="ส้ม"></button>
+                            <button onclick="setMixColor('B', 4)" class="w-7 h-7 rounded-full bg-[#F7E131] border border-black/10 hover:scale-110 transition shadow-sm" title="เหลือง"></button>
+                            <button onclick="setMixColor('B', 6)" class="w-7 h-7 rounded-full bg-[#20BF6B] border border-black/10 hover:scale-110 transition shadow-sm" title="เขียว"></button>
+                            <button onclick="setMixColor('B', 8)" class="w-7 h-7 rounded-full bg-[#0652DD] border border-black/10 hover:scale-110 transition shadow-sm" title="น้ำเงิน"></button>
+                            <button onclick="setMixColor('B', 10)" class="w-7 h-7 rounded-full bg-[#8B5CF6] border border-black/10 hover:scale-110 transition shadow-sm" title="ม่วง"></button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Result Box -->
+                <div id="mixing-result-box" class="mt-8 pt-6 border-t border-slate-100 flex flex-col items-center text-center space-y-4 transition-colors duration-300">
+                    <h4 class="text-sm font-bold text-slate-500 tracking-wider uppercase">ผลลัพธ์จากการผสม</h4>
+                    
+                    <div class="flex items-center space-x-6">
+                        <!-- Mixed Color Circle -->
+                        <div id="mixer-result-preview" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full shadow-lg ring-4 ring-slate-100 flex items-center justify-center transition-all duration-500 scale-100" style="background-color: #F18701;">
+                            <i class="fa-solid fa-vial text-white/40 text-3xl"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-1">
+                        <span id="mixer-result-level" class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-orange-100 text-orange-700">สีผสม (ขั้นที่ 2)</span>
+                        <h5 id="mixer-result-name" class="font-extrabold text-2xl text-slate-800">สีส้ม (Orange)</h5>
+                        <p id="mixer-result-hex" class="text-xs text-slate-400 font-mono">HEX: #F18701</p>
+                    </div>
+                    <p id="mixer-result-description" class="max-w-md text-xs sm:text-sm text-slate-600">
+                        สีส้มเป็นสีที่ได้รับอิทธิพลความสว่างสะดุดตาของสีเหลือง ประกอบกับความอบอุ่นทรงพลังของสีแดง!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: INTERACTIVE COLORING CANVAS -->
+        <section id="coloring-canvas" class="scroll-mt-24 space-y-8">
+            <div class="border-b border-slate-200 pb-5 transition-colors duration-300">
+                <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-paint-brush text-orange-500"></i> สตูดิโอระบายสีจำลอง (Interactive Coloring Canvas)
+                </h3>
+                <p class="text-slate-500 text-sm mt-1">ฝึกฝนทักษะการเลือกใช้สีด้วยจานสีวิเศษ 12 สีหลัก ระบายลงบนรูปภาพ SVG ลายเส้นสุดสร้างสรรค์</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Sidebar: Magic Palette and Tools -->
+                <div class="lg:col-span-4 bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-6 transition-colors duration-300">
+                    
+                    <!-- Digital Palette -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-slate-800 flex items-center justify-between text-sm sm:text-base">
+                            <span>🎨 จานสีวิเศษ (Magic Palette)</span>
+                            <span class="text-xs font-normal text-slate-400">เลือกเฉดสีเพื่อระบาย</span>
+                        </h4>
+                        
+                        <div class="grid grid-cols-4 gap-2.5">
+                            <!-- 12 Standard colors from theory wheel -->
+                            <button onclick="setActivePaintColor('#E53030', this, 'สีแดง')" class="color-bubble w-full aspect-square rounded-xl bg-[#E53030] border border-black/10 shadow-sm paint-active" title="แดง"></button>
+                            <button onclick="setActivePaintColor('#F35B04', this, 'สีส้มแดง')" class="color-bubble w-full aspect-square rounded-xl bg-[#F35B04] border border-black/10 shadow-sm" title="ส้มแดง"></button>
+                            <button onclick="setActivePaintColor('#F18701', this, 'สีส้ม')" class="color-bubble w-full aspect-square rounded-xl bg-[#F18701] border border-black/10 shadow-sm" title="ส้ม"></button>
+                            <button onclick="setActivePaintColor('#F7B731', this, 'สีส้มเหลือง')" class="color-bubble w-full aspect-square rounded-xl bg-[#F7B731] border border-black/10 shadow-sm" title="ส้มเหลือง"></button>
+                            
+                            <button onclick="setActivePaintColor('#F7E131', this, 'สีเหลือง')" class="color-bubble w-full aspect-square rounded-xl bg-[#F7E131] border border-black/10 shadow-sm" title="เหลือง"></button>
+                            <button onclick="setActivePaintColor('#A3CB38', this, 'สีเขียวเหลือง')" class="color-bubble w-full aspect-square rounded-xl bg-[#A3CB38] border border-black/10 shadow-sm" title="เขียวเหลือง"></button>
+                            <button onclick="setActivePaintColor('#20BF6B', this, 'สีเขียว')" class="color-bubble w-full aspect-square rounded-xl bg-[#20BF6B] border border-black/10 shadow-sm" title="เขียว"></button>
+                            <button onclick="setActivePaintColor('#05C46B', this, 'สีเขียวน้ำเงิน')" class="color-bubble w-full aspect-square rounded-xl bg-[#05C46B] border border-black/10 shadow-sm" title="เขียวน้ำเงิน"></button>
+                            
+                            <button onclick="setActivePaintColor('#0652DD', this, 'สีน้ำเงิน')" class="color-bubble w-full aspect-square rounded-xl bg-[#0652DD] border border-black/10 shadow-sm" title="น้ำเงิน"></button>
+                            <button onclick="setActivePaintColor('#5758BB', this, 'สีม่วงน้ำเงิน')" class="color-bubble w-full aspect-square rounded-xl bg-[#5758BB] border border-black/10 shadow-sm" title="ม่วงน้ำเงิน"></button>
+                            <button onclick="setActivePaintColor('#8B5CF6', this, 'สีม่วง')" class="color-bubble w-full aspect-square rounded-xl bg-[#8B5CF6] border border-black/10 shadow-sm" title="ม่วง"></button>
+                            <button onclick="setActivePaintColor('#EC4899', this, 'สีม่วงแดง')" class="color-bubble w-full aspect-square rounded-xl bg-[#EC4899] border border-black/10 shadow-sm" title="ม่วงแดง"></button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Picker and Status -->
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between transition-colors duration-300">
+                        <div class="space-y-0.5">
+                            <span class="text-xs text-slate-400 block font-bold">พู่กันที่เลือกขณะนี้</span>
+                            <span id="active-color-name" class="text-sm font-bold text-slate-800">สีแดง</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <!-- Custom Color Picker Input -->
+                            <input type="color" id="paint-custom-picker" onchange="setCustomPaintColor(this.value)" class="w-8 h-8 rounded-lg cursor-pointer border border-slate-200" title="เลือกสีอื่นๆ ตามใจชอบ">
+                            <div id="active-color-circle" class="w-10 h-10 rounded-xl border border-black/10 shadow-inner flex-shrink-0" style="background-color: #E53030;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Templates Selector -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                            <i class="fa-regular fa-images"></i> เลือกรูปภาพลายเส้น
+                        </h4>
+                        <div class="space-y-2">
+                            <button onclick="loadTemplate('landscape')" class="w-full text-left px-4 py-3 rounded-xl border border-orange-100 bg-orange-50/50 hover:bg-orange-50 text-xs sm:text-sm font-bold text-slate-800 flex items-center justify-between transition-all">
+                                <span>🌅 ภาพวิวกระท่อมธรรมชาติแสนสุข</span>
+                                <i class="fa-solid fa-chevron-right text-orange-400"></i>
+                            </button>
+                            <button onclick="loadTemplate('cat')" class="w-full text-left px-4 py-3 rounded-xl border border-slate-100 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 flex items-center justify-between transition-all">
+                                <span>🐱 ภาพแมวน้อยจอมแก่น</span>
+                                <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                            </button>
+                            <button onclick="loadTemplate('geometric')" class="w-full text-left px-4 py-3 rounded-xl border border-slate-100 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 flex items-center justify-between transition-all">
+                                <span>🌀 ภาพลายเส้นเรขาคณิตสมาธิ (Mandala)</span>
+                                <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                            </button>
+                            <button onclick="loadTemplate('underwater')" class="w-full text-left px-4 py-3 rounded-xl border border-slate-100 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 flex items-center justify-between transition-all">
+                                <span>🐠 ภาพโลกใต้ทะเลและปะการังแสนงาม</span>
+                                <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                            </button>
+                            <button onclick="loadTemplate('space')" class="w-full text-left px-4 py-3 rounded-xl border border-slate-100 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 flex items-center justify-between transition-all">
+                                <span>🚀 ภาพการผจญภัยในอวกาศกว้าง</span>
+                                <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Tools -->
+                    <div class="pt-4 border-t border-slate-100 flex gap-2 transition-colors duration-300">
+                        <button onclick="resetCanvas()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i> ล้างหน้ากระดาษ
+                        </button>
+                        <button onclick="downloadArtwork()" class="flex-1 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-floppy-disk"></i> บันทึกผลงาน
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Right Studio Frame: Interactive Painting Canvas -->
+                <div class="lg:col-span-8 flex flex-col items-center bg-white p-4 sm:p-6 rounded-3xl border border-slate-100 shadow-sm transition-colors duration-300">
+                    <div class="w-full flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                        <div class="flex items-center space-x-1.5 text-slate-400 text-xs font-semibold">
+                            <i class="fa-solid fa-info-circle"></i>
+                            <span>ใช้พู่กันเลือกสี แล้วคลิกเทสีใส่รูปด้านล่างได้เลย!</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md transition-colors duration-300" id="canvas-template-name">
+                            ธรรมชาติแสนรัก
+                        </span>
+                    </div>
+
+                    <!-- Target Canvas SVG Container -->
+                    <div class="w-full bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 p-4 flex items-center justify-center min-h-[350px] sm:min-h-[450px] transition-colors duration-300">
+                        <div id="svg-drawing-mount" class="w-full max-w-[400px] h-auto drop-shadow-md">
+                            <!-- SVGs are loaded dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 mt-20 border-t border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8 space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-3 text-white">
+                        <div class="bg-gradient-to-tr from-red-500 to-blue-500 p-1.5 rounded-lg">
+                            <i class="fa-solid fa-palette text-sm"></i>
+                        </div>
+                        <span class="font-extrabold text-lg tracking-tight art-heading">Art Color Studio</span>
+                    </div>
+                    <p class="text-xs leading-relaxed text-slate-500">
+                        ส่งเสริมการเรียนรู้สีสันและจินตนาการทางศิลปะ ผ่านแพลตฟอร์มตอบโต้เชิงปฏิบัติการออนไลน์
+                    </p>
+                </div>
+                <div>
+                    <h5 class="font-bold text-sm text-white mb-3">หัวข้อหลัก</h5>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#theory" class="hover:text-white transition">ทฤษฎีสีวงล้อ (Color Wheel)</a></li>
+                        <li><a href="#mixer" class="hover:text-white transition">แล็บผสมแม่สี (Mixer Lab)</a></li>
+                        <li><a href="#coloring-canvas" class="hover:text-white transition">สตูดิโอระบายภาพ (Coloring Studio)</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold text-sm text-white mb-3">คำแนะนำการเรียนรู้</h5>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        ลองผสมสีขั้วตรงข้าม (เช่น เหลือง + ม่วง) เพื่อศึกษาการเกิดสีหม่นโทนธรรมชาติ (Neutral Gray/Brown) ในแล็บอัจฉริยะดูสิครับ!
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-between items-center text-xs text-slate-600 gap-4">
+                <p>&copy; 2026 Art Color Studio - เรียนรู้วิชาศิลปะยุคดิจิทัล</p>
+                <div class="flex space-x-4">
+                    <span class="hover:text-slate-500 cursor-pointer"><i class="fa-solid fa-globe"></i> พัฒนาเพื่อการเรียนการสอนศิลปะ</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Section -->
+    <script>
+        // --- 1. THEORETICAL 12 COLORS DATA (RYB WHEEL MODEL) ---
+        const colorDatabase = [
+            {
+                index: 0,
+                nameTh: "สีแดง",
+                nameEn: "Red",
+                hex: "#E53030",
+                levelTh: "แม่สี (ขั้นที่ 1)",
+                levelClass: "bg-red-100 text-red-700",
+                desc: "แม่สีดั้งเดิม สดใส แข็งแกร่ง เป็นจุดศูนย์กลางของพลังสีสัน ไม่สามารถประสมจากสีอื่นขึ้นมาได้"
+            },
+            {
+                index: 1,
+                nameTh: "สีส้มแดง",
+                nameEn: "Red-Orange",
+                hex: "#F35B04",
+                levelTh: "สีขั้นที่ 3",
+                levelClass: "bg-amber-100 text-amber-700",
+                desc: "เกิดจากการผสมผสานแม่สีแดงเข้ากับสีส้มขั้นที่สอง มอบกลิ่นอายอารมณ์ความสว่างและอบอุ่นร่าเริง"
+            },
+            {
+                index: 2,
+                nameTh: "สีส้ม",
+                nameEn: "Orange",
+                hex: "#F18701",
+                levelTh: "สีขั้นที่ 2",
+                levelClass: "bg-orange-100 text-orange-700",
+                desc: "เกิดจากการประสมกันของแม่สีแดงและแม่สีเหลือง มอบตัวแทนแห่งความคิดสร้างสรรค์ ความกระตือรือร้น"
+            },
+            {
+                index: 3,
+                nameTh: "สีส้มเหลือง",
+                nameEn: "Yellow-Orange",
+                hex: "#F7B731",
+                levelTh: "สีขั้นที่ 3",
+                levelClass: "bg-amber-100 text-amber-700",
+                desc: "เกิดจากการจับคู่ประสมสีเหลืองเข้ากับสีส้ม มอบความอบอุ่นที่อ่อนโยน นึกถึงแสงแดดอันน่าอบอุ่นยามเช้า"
+            },
+            {
+                index: 4,
+                nameTh: "สีเหลือง",
+                nameEn: "Yellow",
+                hex: "#F7E131",
+                levelTh: "แม่สี (ขั้นที่ 1)",
+                levelClass: "bg-yellow-100 text-yellow-700",
+                desc: "แม่สีบริสุทธิ์ของความสว่าง สุขสม และสมาธิปัญญา เป็นสัญลักษณ์ของสีโทนร้อนที่โดดเด่นในสายตา"
+            },
+            {
+                index: 5,
+                nameTh: "สีเขียวเหลือง",
+                nameEn: "Yellow-Green",
+                hex: "#A3CB38",
+                levelTh: "สีขั้นที่ 3",
+                levelClass: "bg-emerald-100 text-emerald-700",
+                desc: "เกิดจากการจับคู่สัดส่วนสีเขียวและสีเหลือง มอบอิทธิพลความงอกงาม ต้นไม้ผลิใบ และความสดชื่นทันสมัย"
+            },
+            {
+                index: 6,
+                nameTh: "สีเขียว",
+                nameEn: "Green",
+                hex: "#20BF6B",
+                levelTh: "สีขั้นที่ 2",
+                levelClass: "bg-emerald-100 text-emerald-700",
+                desc: "เกิดจากการประสมแม่สีเหลืองและแม่สีน้ำเงิน มอบอิทธิพลความงอกงาม ความสงบ ปลอดภัย และธรรมชาติสมบูรณ์"
+            },
+            {
+                index: 7,
+                nameTh: "สีเขียวน้ำเงิน",
+                nameEn: "Blue-Green",
+                hex: "#05C46B",
+                levelTh: "สีขั้นที่ 3",
+                levelClass: "bg-teal-100 text-teal-700",
+                desc: "การผสมกลมกลืนแม่สีน้ำเงินเข้ากับสีเขียว นำเสนอความประดับอันหรูหรา และทะเลอันลึกลับน่าอัศจรรย์"
+            },
+            {
+                index: 8,
+                nameTh: "สีน้ำเงิน",
+                nameEn: "Blue",
+                hex: "#0652DD",
+                levelTh: "แม่สี (ขั้นที่ 1)",
+                levelClass: "bg-blue-100 text-blue-700",
+                desc: "แม่สีโทนเย็นที่เป็นกุญแจสำคัญ สื่อสารความมั่นคง สงบนิ่ง รอบคอบ และเป็นรากฐานของความลึกซึ้ง"
+            },
+            {
+                index: 9,
+                nameTh: "สีม่วงน้ำเงิน",
+                nameEn: "Blue-Purple",
+                hex: "#5758BB",
+                levelTh: "สีขั้นที่ 3",
+                levelClass: "bg-violet-100 text-violet-700",
+                desc: "การรวมตัวระหว่างสีน้ำเงินและสีม่วง มอบอารมณ์เสน่ห์เงียบสงัด คล้ายดวงดาวยามวิกาลและจักรวาลอันไกลโพ้น"
+            },
+            {
+                index: 10,
+                nameTh: "สีม่วง",
+                nameEn: "Purple",
+                hex: "#8B5CF6",
+                levelTh: "สีขั้นที่ 2",
+                levelClass: "bg-purple-100 text-purple-700",
+                desc: "เกิดจากการประสมกันของแม่สีแดงและแม่สีน้ำเงิน ถ่ายทอดความลึกลับ พลังเวทมนตร์ จินตนาการและอุดมคติชั้นสูง"
+            },
+            {
+                index: 11,
+                nameTh: "สีม่วงแดง",
+                nameEn: "Red-Purple",
+                hex: "#EC4899",
+                levelTh: "สีขั้นที่ 3",
+                levelClass: "bg-pink-100 text-pink-700",
+                desc: "ผสมกลมกลืนสีม่วงเข้ากับสีแดง นำเสนอความสง่างาม อ่อนไหวแต่อบอุ่นเปี่ยมเสน่ห์เฉพาะตัวอันเป็นจุดร่วมสองขั้ว"
+            }
+        ];
+
+        // --- 2. MIXER STATE & LOGIC ---
+        let currentMixSlotA = 0; // Red
+        let currentMixSlotB = 4; // Yellow
+
+        // Cozy Theme Toggle Logic (Light / Dark Mode)
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById("theme-icon");
+            const toggleBtn = document.getElementById("theme-toggle");
+            const centerDonut = document.getElementById("wheel-donut-center");
+            
+            if (body.classList.contains("light-mode")) {
+                body.classList.remove("light-mode");
+                body.classList.add("dark-mode");
+                icon.className = "fa-solid fa-sun text-lg text-amber-400";
+                toggleBtn.className = "p-2.5 rounded-xl bg-amber-950/40 hover:bg-amber-950 text-amber-400 transition-all duration-300 flex items-center justify-center shadow-sm";
+                if (centerDonut) centerDonut.setAttribute("fill", "#241c19");
+                localStorage.setItem("theme", "dark");
+            } else {
+                body.classList.remove("dark-mode");
+                body.classList.add("light-mode");
+                icon.className = "fa-solid fa-moon text-lg text-orange-600";
+                toggleBtn.className = "p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 transition-all duration-300 flex items-center justify-center shadow-sm";
+                if (centerDonut) centerDonut.setAttribute("fill", "#ffffff");
+                localStorage.setItem("theme", "light");
+            }
+            playToneSynth(400, 0.1);
+        }
+
+        function selectWheelColor(index) {
+            const data = colorDatabase[index];
+            const preview = document.getElementById("theory-info-color-preview");
+            const levelSpan = document.getElementById("theory-info-level");
+            const nameH = document.getElementById("theory-info-name");
+            const descP = document.getElementById("theory-info-desc");
+
+            // Animation effect
+            preview.style.transform = "scale(0.8)";
+            setTimeout(() => {
+                preview.style.backgroundColor = data.hex;
+                preview.style.transform = "scale(1)";
+                levelSpan.className = `text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${data.levelClass}`;
+                levelSpan.textContent = data.levelTh;
+                nameH.textContent = `${data.nameTh} (${data.nameEn})`;
+                descP.textContent = data.desc;
+            }, 150);
+
+            // Audio Click Feedback
+            playToneSynth(250 + (index * 30), 0.1);
+        }
+
+        function setMixColor(slot, index) {
+            const color = colorDatabase[index];
+            if (slot === 'A') {
+                currentMixSlotA = index;
+                const slotAPreview = document.getElementById("mixer-slot-a-preview");
+                const slotALabel = document.getElementById("mixer-slot-a-label");
+                slotAPreview.style.backgroundColor = color.hex;
+                slotALabel.textContent = color.nameTh;
+                // Text color readability
+                if (index === 4) { // yellow
+                    slotALabel.className = "text-slate-800 text-xs font-bold bg-white/65 px-2 py-1 rounded-md";
+                } else {
+                    slotALabel.className = "text-white text-xs font-bold bg-black/30 px-2 py-1 rounded-md";
+                }
+            } else {
+                currentMixSlotB = index;
+                const slotBPreview = document.getElementById("mixer-slot-b-preview");
+                const slotBLabel = document.getElementById("mixer-slot-b-label");
+                slotBPreview.style.backgroundColor = color.hex;
+                slotBLabel.textContent = color.nameTh;
+                if (index === 4) {
+                    slotBLabel.className = "text-slate-800 text-xs font-bold bg-white/65 px-2 py-1 rounded-md";
+                } else {
+                    slotBLabel.className = "text-white text-xs font-bold bg-black/30 px-2 py-1 rounded-md";
+                }
+            }
+            playToneSynth(200 + (index * 40), 0.12);
+        }
+
+        // PHYSICAL RYB MIXING ALGORITHM (subtractive color calculation)
+        function triggerPhysicalMix() {
+            const resultPreview = document.getElementById("mixer-result-preview");
+            const resultLevel = document.getElementById("mixer-result-level");
+            const resultName = document.getElementById("mixer-result-name");
+            const resultHex = document.getElementById("mixer-result-hex");
+            const resultDesc = document.getElementById("mixer-result-description");
+
+            // Animation pour/mix effect
+            resultPreview.classList.remove("scale-100");
+            resultPreview.classList.add("scale-75", "opacity-50");
+            
+            playToneSynth(150, 0.4); // Deep splash mixing sound
+
+            setTimeout(() => {
+                const a = currentMixSlotA;
+                const b = currentMixSlotB;
+                
+                let mixResultHex = "#000";
+                let mixResultName = "";
+                let mixResultLevel = "";
+                let mixResultLevelClass = "bg-slate-100 text-slate-700";
+                let mixResultDesc = "";
+
+                if (a === b) {
+                    // Mixing same colors
+                    const same = colorDatabase[a];
+                    mixResultHex = same.hex;
+                    mixResultName = same.nameTh + " (สีเดิม)";
+                    mixResultLevel = same.levelTh;
+                    mixResultLevelClass = same.levelClass;
+                    mixResultDesc = same.desc + " (ผสมสีเดียวกัน อัตราส่วนไม่เปลี่ยนไปจากเดิม)";
+                } else {
+                    const diff = Math.abs(a - b);
+                    const shortestDiff = Math.min(diff, 12 - diff);
+                    
+                    if (shortestDiff === 6) {
+                        // Complementary (Opposites) -> physical grey/brown neutralizer
+                        mixResultHex = "#5C564E"; // Muddy warm grey
+                        mixResultName = "สีน้ำตาลเทาธรรมชาติ (Neutral Muddy Brown)";
+                        mixResultLevel = "สีขั้วตรงข้ามที่สะกดกันเอง";
+                        mixResultLevelClass = "bg-neutral-200 text-neutral-800";
+                        mixResultDesc = "นี่คือความลับทางศิลปะ! เมื่อเรานำสีที่อยู่ตรงข้ามกันในวงล้อสีมาผสมกัน สีทั้งสองจะสะกดและหักล้างกันเองจนเกิดเป็นโทนสีน้ำตาลหม่นหรือสีเทาธรรมชาตินั่นเอง";
+                    } else {
+                        // Intermediate calculation on 12-base color wheel
+                        let midAngle;
+                        if (diff > 6) {
+                            // Wraps around the 12 array index
+                            const start = Math.max(a, b);
+                            const end = Math.min(a, b);
+                            const distance = (12 - start) + end;
+                            const midStep = Math.round(distance / 2);
+                            midAngle = (start + midStep) % 12;
+                        } else {
+                            midAngle = Math.round((a + b) / 2) % 12;
+                        }
+
+                        const match = colorDatabase[midAngle];
+                        mixResultHex = match.hex;
+                        mixResultName = match.nameTh;
+                        mixResultLevel = match.levelTh;
+                        mixResultLevelClass = match.levelClass;
+                        mixResultDesc = "ผสมผสานอย่างกลมกลืนเป็น: " + match.desc;
+                    }
+                }
+
+                // Apply changes
+                resultPreview.style.backgroundColor = mixResultHex;
+                resultLevel.className = `text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full ${mixResultLevelClass}`;
+                resultLevel.textContent = mixResultLevel;
+                resultName.textContent = mixResultName;
+                resultHex.textContent = "HEX: " + mixResultHex;
+                resultDesc.textContent = mixResultDesc;
+
+                // Animate pop-back
+                resultPreview.classList.remove("scale-75", "opacity-50");
+                resultPreview.classList.add("scale-100");
+                
+                // Success note sound
+                playToneSynth(480, 0.25);
+            }, 600);
+        }
+
+        // --- 3. SYNTHETIC SOUND ENGINE (WEB AUDIO API) ---
+        let audioCtx = null;
+        function playToneSynth(frequency, duration) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'triangle'; // Smooth mellow sound suitable for painting studio
+                osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                // Linear decline to prevent click sounds
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // AudioContext fallback ignored gracefully
+            }
+        }
+
+        // --- 4. DIGITAL DRAWING STUDIO & CANVAS LOGIC ---
+        let activePaintColor = "#E53030"; // Default: Red
+
+        function setActivePaintColor(hex, element, colorName) {
+            activePaintColor = hex;
+            document.getElementById("active-color-circle").style.backgroundColor = hex;
+            document.getElementById("active-color-name").textContent = colorName;
+
+            // Update custom picker input value silently without triggering loop
+            document.getElementById("paint-custom-picker").value = hex;
+
+            // Remove visual ring borders from previous active colors
+            const buttons = document.querySelectorAll(".color-bubble");
+            buttons.forEach(btn => btn.classList.remove("paint-active"));
+
+            // Add border to currently selected element
+            if (element) {
+                element.classList.add("paint-active");
+            }
+            playToneSynth(350, 0.08);
+        }
+
+        function setCustomPaintColor(hex) {
+            activePaintColor = hex;
+            document.getElementById("active-color-circle").style.backgroundColor = hex;
+            document.getElementById("active-color-name").textContent = "สีภายนอกจานสี (" + hex + ")";
+
+            // Deselect predefined color palettes
+            const buttons = document.querySelectorAll(".color-bubble");
+            buttons.forEach(btn => btn.classList.remove("paint-active"));
+            
+            playToneSynth(380, 0.1);
+        }
+
+        // SVG Templates definition with dynamic theme styling compatibility (var style variables)
+        const SVG_TEMPLATES = {
+            landscape: `
+<svg viewBox="0 0 100 100" class="w-full h-full border border-slate-100 rounded-xl bg-white select-none shadow-sm transition-colors duration-300" id="artwork-svg">
+    <!-- Background / Sky -->
+    <path d="M 0,0 L 100,0 L 100,60 L 0,60 Z" fill="var(--canvas-default-fill)" class="colorable-path border-draw" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    
+    <!-- Sun -->
+    <circle cx="50" cy="22" r="10" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    
+    <!-- Sunbeams / Extra details -->
+    <line x1="50" y1="7" x2="50" y2="10" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <line x1="50" y1="34" x2="50" y2="37" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <line x1="35" y1="22" x2="38" y2="22" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <line x1="62" y1="22" x2="65" y2="22" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Distant Mountains -->
+    <polygon points="0,55 30,30 60,55" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <polygon points="40,55 70,25 100,55" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Cute Cabin / Hut -->
+    <rect x="15" y="52" width="22" height="18" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Roof -->
+    <polygon points="12,52 26,38 40,52" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Door -->
+    <rect x="23" y="58" width="6" height="12" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Window -->
+    <circle cx="32" cy="58" r="2.5" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- River/Path in foreground -->
+    <path d="M 50,65 Q 45,75 55,85 T 45,100 L 60,100 T 70,85 Q 60,75 65,65 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Pine Trees / Trees -->
+    <!-- Tree 1 -->
+    <polygon points="78,75 72,67 84,67" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <polygon points="78,69 74,62 82,62" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <rect x="76.5" y="75" width="3" height="6" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Tree 2 -->
+    <polygon points="88,83 83,75 93,75" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <polygon points="88,77 84,70 92,70" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <rect x="86.5" y="83" width="3" height="6" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Ground layers -->
+    <path d="M 0,65 Q 35,60 100,65 L 100,100 L 0,100 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+</svg>`,
+
+            cat: `
+<svg viewBox="0 0 100 100" class="w-full h-full border border-slate-100 rounded-xl bg-white select-none shadow-sm transition-colors duration-300" id="artwork-svg">
+    <!-- Cute Cat Drawing -->
+    <!-- Studio Background -->
+    <rect x="0" y="0" width="100" height="100" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Tail -->
+    <path d="M 75,75 C 85,75 90,60 85,50 C 82,45 77,50 80,55 C 83,62 76,68 70,70 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Cat Body -->
+    <ellipse cx="50" cy="72" rx="22" ry="18" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Left Ear -->
+    <polygon points="32,45 22,18 40,30" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <polygon points="34,40 26,23 38,30" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Right Ear -->
+    <polygon points="68,45 78,18 60,30" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <polygon points="66,40 74,23 62,30" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Head -->
+    <circle cx="50" cy="42" r="20" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Left Eye Outer -->
+    <circle cx="42" cy="38" r="4.5" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Pupil -->
+    <circle cx="42" cy="38" r="2" fill="var(--canvas-stroke)" />
+
+    <!-- Right Eye Outer -->
+    <circle cx="58" cy="38" r="4.5" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Pupil -->
+    <circle cx="58" cy="38" r="2" fill="var(--canvas-stroke)" />
+
+    <!-- Cheeks (Blush) -->
+    <ellipse cx="34" cy="45" rx="3" ry="1.5" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.5" />
+    <ellipse cx="66" cy="45" rx="3" ry="1.5" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.5" />
+
+    <!-- Snout & Nose -->
+    <polygon points="50,44 47,41 53,41" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Mouth curve -->
+    <path d="M 47,46 Q 50,49 50,46 Q 50,49 53,46" fill="none" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Paws -->
+    <circle cx="42" cy="88" r="5" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <circle cx="58" cy="88" r="5" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+</svg>`,
+
+            geometric: `
+<svg viewBox="0 0 100 100" class="w-full h-full border border-slate-100 rounded-xl bg-white select-none shadow-sm transition-colors duration-300" id="artwork-svg">
+    <!-- Mandala/Geometric meditation circle -->
+    <rect x="0" y="0" width="100" height="100" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    
+    <!-- Outer Corners -->
+    <path d="M 0,0 L 25,0 L 0,25 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <path d="M 100,0 L 75,0 L 100,25 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <path d="M 0,100 L 25,100 L 0,75 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <path d="M 100,100 L 75,100 L 100,75 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Circular Layers -->
+    <circle cx="50" cy="50" r="45" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <circle cx="50" cy="50" r="38" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    
+    <!-- Starburst Points / Cross sections -->
+    <!-- North Wedge -->
+    <path d="M 50,50 L 50,12 A 38,38 0 0,1 76.8,23.1 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- East Wedge -->
+    <path d="M 50,50 L 76.8,23.1 A 38,38 0 0,1 88,50 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <path d="M 50,50 L 88,50 A 38,38 0 0,1 76.8,76.8 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- South Wedge -->
+    <path d="M 50,50 L 76.8,76.8 A 38,38 0 0,1 50,88 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <path d="M 50,50 L 50,88 A 38,38 0 0,1 23.1,76.8 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- West Wedge -->
+    <path d="M 50,50 L 23.1,76.8 A 38,38 0 0,1 12,50 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <path d="M 50,50 L 12,50 A 38,38 0 0,1 23.1,23.1 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <path d="M 50,50 L 23.1,23.1 A 38,38 0 0,1 50,12 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+
+    <!-- Inner Core Pattern -->
+    <circle cx="50" cy="50" r="22" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <polygon points="50,28 65,50 50,72 35,50" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    
+    <circle cx="50" cy="50" r="10" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+</svg>`,
+
+            underwater: `
+<svg viewBox="0 0 100 100" class="w-full h-full border border-slate-100 rounded-xl bg-white select-none shadow-sm transition-colors duration-300" id="artwork-svg">
+    <!-- Ocean background -->
+    <rect x="0" y="0" width="100" height="100" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Seaweed 1 -->
+    <path d="M 10,100 Q 15,80 5,60 T 15,30 L 22,30 Q 12,60 22,80 T 15,100 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Seaweed 2 -->
+    <path d="M 85,100 Q 80,85 90,70 T 80,45 L 87,45 Q 97,70 87,85 T 90,100 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Cute Whale/Fish -->
+    <path d="M 30,50 C 45,35 65,35 75,50 C 65,65 45,65 30,50" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Fish tail -->
+    <polygon points="30,50 15,40 18,50 15,60" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Fish fin -->
+    <path d="M 50,55 Q 45,68 55,68 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Bubbles -->
+    <circle cx="78" cy="35" r="3" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <circle cx="82" cy="25" r="1.5" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Starfish at bottom -->
+    <polygon points="50,85 53,91 60,91 55,95 57,101 50,97 43,101 45,95 40,91 47,91" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+</svg>`,
+
+            space: `
+<svg viewBox="0 0 100 100" class="w-full h-full border border-slate-100 rounded-xl bg-white select-none shadow-sm transition-colors duration-300" id="artwork-svg">
+    <!-- Space Background -->
+    <rect x="0" y="0" width="100" height="100" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Large Planet -->
+    <circle cx="15" cy="80" r="12" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Planet Ring -->
+    <ellipse cx="15" cy="80" rx="18" ry="4" fill="none" stroke="var(--canvas-stroke)" stroke-width="0.7" transform="rotate(-15 15 80)" />
+    <!-- Moon -->
+    <circle cx="85" cy="20" r="6" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Rocket Body -->
+    <path d="M 50,20 C 42,35 42,65 42,75 L 58,75 C 58,65 58,35 50,20" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Rocket Nose Cone -->
+    <path d="M 50,20 C 45,28 45,35 45,35 L 55,35 C 55,28 55,20 50,20 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Left Wing -->
+    <path d="M 42,60 L 32,75 L 42,75 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Right Wing -->
+    <path d="M 58,60 L 68,75 L 58,75 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Circular Window -->
+    <circle cx="50" cy="45" r="4.5" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+    <!-- Fire Flame -->
+    <path d="M 46,76 Q 50,92 50,92 Q 54,92 54,76 Z" fill="var(--canvas-default-fill)" class="colorable-path" stroke="var(--canvas-stroke)" stroke-width="0.7" />
+</svg>`
+        };
+
+        function loadTemplate(key) {
+            const mount = document.getElementById("svg-drawing-mount");
+            const label = document.getElementById("canvas-template-name");
+            
+            // Set SVG template into container
+            mount.innerHTML = SVG_TEMPLATES[key];
+
+            // Re-assign appropriate titles
+            if (key === 'landscape') label.textContent = "วิวกระท่อมธรรมชาติ";
+            if (key === 'cat') label.textContent = "แมวน้อยจอมแก่น";
+            if (key === 'geometric') label.textContent = "มณฑลาเรขาคณิต";
+            if (key === 'underwater') label.textContent = "โลกใต้ทะเลสีสวย";
+            if (key === 'space') label.textContent = "ผจญภัยในอวกาศกว้าง";
+
+            // Attach interactive click handlers to colorable-path SVG parts
+            attachPaintHandlers();
+            
+            playToneSynth(440, 0.15);
+        }
+
+        function attachPaintHandlers() {
+            const paths = document.querySelectorAll("#artwork-svg .colorable-path");
+            paths.forEach(element => {
+                // Ensure click logic
+                element.addEventListener("click", function(event) {
+                    event.stopPropagation();
+                    this.setAttribute("fill", activePaintColor);
+                    
+                    // Cute paint bubble noise
+                    playToneSynth(520, 0.08);
+                });
+
+                // Mobile touch support
+                element.addEventListener("touchstart", function(event) {
+                    event.stopPropagation();
+                    this.setAttribute("fill", activePaintColor);
+                    playToneSynth(520, 0.08);
+                }, { passive: true });
+            });
+        }
+
+        // Clean slate
+        function resetCanvas() {
+            const paths = document.querySelectorAll("#artwork-svg .colorable-path");
+            paths.forEach(el => {
+                // Return everyone back to clean slate state (which listens to the CSS variable dynamically)
+                el.setAttribute("fill", "var(--canvas-default-fill)");
+            });
+            playToneSynth(180, 0.3);
+        }
+
+        // Export drawing to image download (Using safe string matching instead of raw Regex Literal to prevent SyntaxErrors)
+        function downloadArtwork() {
+            const svgElement = document.getElementById("artwork-svg");
+            if (!svgElement) return;
+
+            // Serialize SVG content
+            const serializer = new XMLSerializer();
+            let source = serializer.serializeToString(svgElement);
+
+            // Add namespaces safely if missing using string inclusion
+            if (!source.includes('xmlns="http://www.w3.org/2000/svg"')) {
+                source = source.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+            }
+            if (!source.includes('xmlns:xlink="http://www.w3.org/1999/xlink"')) {
+                source = source.replace('<svg', '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+            }
+
+            // Create a Blob from the SVG text
+            const svgBlob = new Blob([source], {type:"image/svg+xml;charset=utf-8"});
+            const url = URL.createObjectURL(svgBlob);
+
+            // Create invisible trigger download link
+            const downloadLink = document.createElement("a");
+            downloadLink.href = url;
+            downloadLink.download = "my-art-studio-piece.svg";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            
+            // Play happy save chime
+            playToneSynth(587.33, 0.1); // D5
+            setTimeout(() => playToneSynth(659.25, 0.15), 100); // E5
+        }
+
+        // On window load sequence
+        window.onload = function() {
+            // Load theme from localStorage if available
+            const savedTheme = localStorage.getItem("theme") || "light";
+            const body = document.body;
+            const icon = document.getElementById("theme-icon");
+            const toggleBtn = document.getElementById("theme-toggle");
+            const centerDonut = document.getElementById("wheel-donut-center");
+
+            if (savedTheme === "dark") {
+                body.className = "text-slate-800 antialiased min-h-screen flex flex-col dark-mode";
+                if (icon) icon.className = "fa-solid fa-sun text-lg text-amber-400";
+                if (toggleBtn) toggleBtn.className = "p-2.5 rounded-xl bg-amber-950/40 hover:bg-amber-950 text-amber-400 transition-all duration-300 flex items-center justify-center shadow-sm";
+                if (centerDonut) centerDonut.setAttribute("fill", "#241c19");
+            } else {
+                body.className = "text-slate-800 antialiased min-h-screen flex flex-col light-mode";
+                if (icon) icon.className = "fa-solid fa-moon text-lg text-orange-600";
+                if (toggleBtn) toggleBtn.className = "p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 transition-all duration-300 flex items-center justify-center shadow-sm";
+                if (centerDonut) centerDonut.setAttribute("fill", "#ffffff");
+            }
+
+            // Load Default Landscape Template on start
+            loadTemplate('landscape');
+            // Select Red default in theory section
+            selectWheelColor(0);
+        };
+    </script>
+</body>
+</html>
